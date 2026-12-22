@@ -1,0 +1,149 @@
+{
+  "currency": "USD",
+  "note": "The product models are real, but every store, price, shipping cost and stock level is invented for this demo.",
+  "stores": [
+    { "id": "northgate", "name": "Northgate Electronics" },
+    { "id": "pixelhaus", "name": "Pixelhaus" },
+    { "id": "cartwheel", "name": "Cartwheel" },
+    { "id": "voltco", "name": "Volt & Co" }
+  ],
+  "products": [
+    {
+      "id": "pixel-9",
+      "name": "Google Pixel 9 (128 GB)",
+      "brand": "Google",
+      "category": "phones",
+      "offers": [
+        { "store": "northgate", "price": 699.0, "shipping": 0, "stock": "in_stock", "deliveryDays": 2 },
+        { "store": "pixelhaus", "price": 679.0, "shipping": 12.5, "stock": "in_stock", "deliveryDays": 4 },
+        { "store": "cartwheel", "price": 689.99, "shipping": 0, "stock": "low_stock", "left": 2, "deliveryDays": 3 },
+        { "store": "voltco", "price": 664.0, "shipping": 9.99, "stock": "out_of_stock", "deliveryDays": 7 }
+      ]
+    },
+    {
+      "id": "galaxy-s25",
+      "name": "Samsung Galaxy S25 (128 GB)",
+      "brand": "Samsung",
+      "category": "phones",
+      "offers": [
+        { "store": "northgate", "price": 799.0, "shipping": 0, "stock": "in_stock", "deliveryDays": 2 },
+        { "store": "cartwheel", "price": 774.5, "shipping": 0, "stock": "in_stock", "deliveryDays": 3 },
+        { "store": "voltco", "price": 759.0, "shipping": 14.0, "stock": "in_stock", "deliveryDays": 5 }
+      ]
+    },
+    {
+      "id": "iphone-16",
+      "name": "Apple iPhone 16 (128 GB)",
+      "brand": "Apple",
+      "category": "phones",
+      "offers": [
+        { "store": "northgate", "price": 829.0, "shipping": 0, "stock": "low_stock", "left": 3, "deliveryDays": 2 },
+        { "store": "pixelhaus", "price": 819.0, "shipping": 8.0, "stock": "in_stock", "deliveryDays": 4 },
+        { "store": "cartwheel", "price": 799.0, "shipping": 0, "stock": "out_of_stock", "deliveryDays": 10 },
+        { "store": "voltco", "price": 812.0, "shipping": 0, "stock": "in_stock", "deliveryDays": 3 }
+      ]
+    },
+    {
+      "id": "macbook-air-13-m3",
+      "name": "Apple MacBook Air 13\" M3 (8 GB, 256 GB)",
+      "brand": "Apple",
+      "category": "laptops",
+      "offers": [
+        { "store": "northgate", "price": 999.0, "shipping": 0, "stock": "in_stock", "deliveryDays": 2 },
+        { "store": "pixelhaus", "price": 949.0, "shipping": 15.0, "stock": "in_stock", "deliveryDays": 5 },
+        { "store": "voltco", "price": 969.0, "shipping": 0, "stock": "low_stock", "left": 1, "deliveryDays": 3 }
+      ]
+    },
+    {
+      "id": "zenbook-14-oled",
+      "name": "ASUS Zenbook 14 OLED (16 GB, 512 GB)",
+      "brand": "ASUS",
+      "category": "laptops",
+      "offers": [
+        { "store": "northgate", "price": 879.0, "shipping": 0, "stock": "in_stock", "deliveryDays": 3 },
+        { "store": "pixelhaus", "price": 849.0, "shipping": 19.0, "stock": "in_stock", "deliveryDays": 5 },
+        { "store": "cartwheel", "price": 869.0, "shipping": 0, "stock": "in_stock", "deliveryDays": 2 },
+        { "store": "voltco", "price": 839.0, "shipping": 0, "stock": "out_of_stock", "deliveryDays": 14 }
+      ]
+    },
+    {
+      "id": "ideapad-slim-5",
+      "name": "Lenovo IdeaPad Slim 5 14\" (16 GB, 512 GB)",
+      "brand": "Lenovo",
+      "category": "laptops",
+      "offers": [
+        { "store": "northgate", "price": 749.0, "shipping": 0, "stock": "in_stock", "deliveryDays": 3 },
+        { "store": "cartwheel", "price": 729.0, "shipping": 25.0, "stock": "in_stock", "deliveryDays": 6 },
+        { "store": "voltco", "price": 739.99, "shipping": 0, "stock": "low_stock", "left": 4, "deliveryDays": 4 }
+      ]
+    },
+    {
+      "id": "swift-go-14",
+      "name": "Acer Swift Go 14 (16 GB, 512 GB)",
+      "brand": "Acer",
+      "category": "laptops",
+      "offers": [
+        { "store": "pixelhaus", "price": 699.0, "shipping": 0, "stock": "in_stock", "deliveryDays": 4 },
+        { "store": "cartwheel", "price": 689.0, "shipping": 15.0, "stock": "in_stock", "deliveryDays": 3 },
+        { "store": "voltco", "price": 709.0, "shipping": 0, "stock": "in_stock", "deliveryDays": 2 }
+      ]
+    },
+    {
+      "id": "sony-wh-1000xm5",
+      "name": "Sony WH-1000XM5 headphones",
+      "brand": "Sony",
+      "category": "headphones",
+      "offers": [
+        { "store": "northgate", "price": 329.0, "shipping": 0, "stock": "in_stock", "deliveryDays": 2 },
+        { "store": "pixelhaus", "price": 299.0, "shipping": 7.5, "stock": "in_stock", "deliveryDays": 4 },
+        { "store": "cartwheel", "price": 309.0, "shipping": 0, "stock": "in_stock", "deliveryDays": 3 },
+        { "store": "voltco", "price": 289.0, "shipping": 6.0, "stock": "low_stock", "left": 2, "deliveryDays": 5 }
+      ]
+    },
+    {
+      "id": "bose-qc-ultra",
+      "name": "Bose QuietComfort Ultra headphones",
+      "brand": "Bose",
+      "category": "headphones",
+      "offers": [
+        { "store": "northgate", "price": 379.0, "shipping": 0, "stock": "out_of_stock", "deliveryDays": 12 },
+        { "store": "cartwheel", "price": 349.0, "shipping": 0, "stock": "in_stock", "deliveryDays": 3 },
+        { "store": "voltco", "price": 359.0, "shipping": 5.0, "stock": "in_stock", "deliveryDays": 4 }
+      ]
+    },
+    {
+      "id": "ipad-11-a16",
+      "name": "Apple iPad 11\" A16 (128 GB, Wi-Fi)",
+      "brand": "Apple",
+      "category": "tablets",
+      "offers": [
+        { "store": "northgate", "price": 349.0, "shipping": 0, "stock": "in_stock", "deliveryDays": 2 },
+        { "store": "pixelhaus", "price": 339.0, "shipping": 9.0, "stock": "in_stock", "deliveryDays": 4 },
+        { "store": "voltco", "price": 334.0, "shipping": 0, "stock": "in_stock", "deliveryDays": 3 }
+      ]
+    },
+    {
+      "id": "galaxy-tab-s9-fe",
+      "name": "Samsung Galaxy Tab S9 FE (128 GB)",
+      "brand": "Samsung",
+      "category": "tablets",
+      "offers": [
+        { "store": "northgate", "price": 449.0, "shipping": 0, "stock": "in_stock", "deliveryDays": 3 },
+        { "store": "pixelhaus", "price": 419.0, "shipping": 12.0, "stock": "low_stock", "left": 1, "deliveryDays": 5 },
+        { "store": "cartwheel", "price": 429.0, "shipping": 0, "stock": "in_stock", "deliveryDays": 2 },
+        { "store": "voltco", "price": 409.0, "shipping": 11.0, "stock": "out_of_stock", "deliveryDays": 9 }
+      ]
+    },
+    {
+      "id": "pixel-watch-3",
+      "name": "Google Pixel Watch 3 (41 mm, Wi-Fi)",
+      "brand": "Google",
+      "category": "watches",
+      "offers": [
+        { "store": "northgate", "price": 349.0, "shipping": 0, "stock": "in_stock", "deliveryDays": 2 },
+        { "store": "pixelhaus", "price": 329.0, "shipping": 6.5, "stock": "in_stock", "deliveryDays": 4 },
+        { "store": "cartwheel", "price": 339.0, "shipping": 0, "stock": "in_stock", "deliveryDays": 3 }
+      ]
+    }
+  ]
+}

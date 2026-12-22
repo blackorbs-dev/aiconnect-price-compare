@@ -1,0 +1,12 @@
+[
+  {
+    "relation": ["delegate_permission/common.handle_all_urls"],
+    "target": {
+      "namespace": "android_app",
+      "package_name": "dev.blackorbs.pricecompare.shell",
+      "sha256_cert_fingerprints": [
+        "F5:E8:D8:29:99:48:3C:A6:56:0C:BE:27:98:9D:A3:D6:36:85:07:F0:0A:FB:2F:FA:F3:E2:B8:4C:D7:CF:23:16"
+      ]
+    }
+  }
+]

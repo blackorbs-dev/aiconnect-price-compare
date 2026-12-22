@@ -1,0 +1,4 @@
+# Gradle wrapper scripts: Unix line endings for gradlew, Windows ones for gradlew.bat.
+android/gradlew text eol=lf
+*.bat text eol=crlf
+*.jar binary

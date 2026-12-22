@@ -1,0 +1,94 @@
+# Price Compare Assistant
+
+A small price-comparison page whose chat assistant runs on **the visitor's own AI account**, built with [AI Connect](https://github.com/tensorpass/aiconnect), TensorPass's open source SDK. On a computer the account sits in AI Wallet, a browser extension; on Android, Chrome hands the page over to the TensorPass app. The site holds no AI provider key and pays nothing per answer.
+
+The assistant answers from the page's own catalog through three tools, so it quotes the page's prices instead of guessing. **All the data is invented sample data**: the product models are real, but every store, price, shipping cost and stock level is made up.
+
+**Live demo:** _(deployed URL goes here)_ · **Android test:** [ANDROID.md](ANDROID.md) · **SDK feedback:** [FRICTION.md](FRICTION.md)
+
+![The page with the assistant open, before an AI account is connected](docs/screenshot-no-wallet.jpg)
+
+## What it does
+
+- Lists 12 products with 3 or 4 store offers each: price, shipping, total, stock and delivery time, cheapest available offer first.
+- Opens AI Connect's chat popup, which connects the visitor's AI, streams each answer and shows each tool call as it runs.
+- Gives the model three read-only tools, served from the page with no MCP server:
+
+| Tool | What it answers |
+| --- | --- |
+| `search_products` | Products matching words of a name or brand, a category and a top price, each with its cheapest available total and the stores that ship it free |
+| `get_prices` | Every store's offer for one product, sorted by total |
+| `compare_products` | 2 to 4 products side by side, and which is cheapest by how much |
+
+Questions to try: "Which store is cheapest for the Pixel 9?", "Compare the two cheapest laptops under $900.", "Is shipping included anywhere?"
+
+## What it uses from AI Connect
+
+All from `@tensorpass/aiconnect` and `@tensorpass/aiconnect-react` 0.1.26, installed from npm:
+
+- `AiConnect` and `AiConnectProvider`: one client, built as the home page loads ([src/main.tsx](src/main.tsx)).
+- `AiChatPopup` with `system`, `tools`, `guards` (`scope`), `toolLabels`, `suggestions`, `footer` and `credit`, opened from the page's own buttons through `open`/`onOpenChange` and the module's `ref` handle (`ask`) ([src/App.tsx](src/App.tsx)).
+- A `ToolSource` (`listTools` and `callTool`) with `readOnlyHint` annotations, and `toolError` for failures the model should read and correct ([src/tools.ts](src/tools.ts)).
+- The module's own connection steps: install AI Wallet, Use TensorPass on Android, approve the site, try again after a refusal, and Sign in with OpenRouter for a visitor without the wallet. The page adds only a line saying what the visitor needs, and the connection's facts for testing ([src/components/Connection.tsx](src/components/Connection.tsx)).
+- `client.walletRoute`, `walletHost`, `localAccess`, `onLocalAccessChange` and `androidBrowserOf`, logged to the console for the Android test ([src/connectionLog.ts](src/connectionLog.ts)).
+- A sign-in return page that calls `finishSignIn` ([callback.html](callback.html), [src/callback.ts](src/callback.ts)).
+
+### No site key
+
+AI Connect's site key (`tpk_...`) is public, not a secret, but this demo does not use one: creating it needs the site owner's TensorPass sign in, and the key is what lists a site in the TensorPass app's suggestions. Without it, the SDK writes this warning to the browser console on every load, and a visitor with no wallet gets no free answers and no Sign in with TensorPass:
+
+> AI Connect: this page has no TensorPass site key. Without the key, a visitor who has neither AI Wallet nor a signed in account gets no free answers and no Sign in with TensorPass, …
+
+Everything this demo is for works without the key: AI Wallet on a computer, the TensorPass app on Android, and Sign in with OpenRouter.
+
+## Run it
+
+Node 24 or later.
+
+```bash
+npm install
+npm run dev        # http://localhost:5173
+npm test           # the catalog and the tools, with Node's test runner
+npm run typecheck
+npm run build      # static site in dist/
+```
+
+To ask the assistant a question on a computer:
+
+1. Add **AI Wallet** to desktop Chrome from the [Chrome Web Store](https://chromewebstore.google.com/detail/ai-wallet/gkmgamdkmlidbjfmheeghkcjdofdafge) (or to Firefox from [Firefox Add-ons](https://addons.mozilla.org/en-US/firefox/addon/ai-wallet/)), and connect an AI account in it: ChatGPT, Claude, Gemini or another.
+2. Open http://localhost:5173, click **Open the assistant**, then **Connect your AI**, and approve the site in AI Wallet's window.
+3. Ask "Which store is cheapest for the Pixel 9?". The chat shows "Searching the catalog" and "Reading store prices" with a check mark each, then answers Cartwheel at $689.99 (the cheaper Volt & Co offer is out of stock).
+
+## Deploy
+
+The site is static (`dist/`). [netlify.toml](netlify.toml) builds it on Netlify; Vercel detects Vite on its own. Deploy it **at the root of a domain**, not on a GitHub Pages project site (`user.github.io/repo/`): the first time a site reaches the TensorPass app from an Android browser, the app returns through the site's home page with a one-time code in the address's fragment (`#tensorpass-bind=…`), and that home page must build the AI Connect client as it loads (AI Connect README, "Supported AI accounts and providers"). On a project site the home page is `user.github.io/`, which is not this app.
+
+The site sends no Content-Security-Policy. A policy must allow the TensorPass app's loopback ports (`ws://127.0.0.1:47760` to `47769`), or Android connects to nothing with no visible error (AI Connect README, "Content Security Policy").
+
+## Android
+
+[ANDROID.md](ANDROID.md) holds the test of the Android path on a real phone: Use TensorPass in Chrome, the first visit's landing, the second visit, Chrome's prompt to access apps on the device, a Custom Tab opened from another app, the app killed and Chrome backgrounded mid-answer, and other browsers, each with what the README says should happen and what did.
+
+[android/](android/) is a small Kotlin and Jetpack Compose app that opens the live site in a WebView, a Custom Tab and a Trusted Web Activity, to run the same cases in each. `public/.well-known/assetlinks.json` lists its debug signing certificate for the Trusted Web Activity.
+
+## Where it was tested
+
+| Platform | Browser and wallet | Result |
+| --- | --- | --- |
+| macOS, desktop Chrome | AI Wallet _(version)_, _(account)_ | _(to be run)_ |
+| Android _(version)_, _(phone)_ | Chrome _(version)_ with TensorPass _(version)_ | See [ANDROID.md](ANDROID.md) |
+
+## Layout
+
+| Path | What it holds |
+| --- | --- |
+| `src/data/products.json` | The sample catalog |
+| `src/catalog.ts` | Search, prices and comparison over the catalog, with argument checks the model reads |
+| `src/tools.ts` | The three tools as an AI Connect `ToolSource` |
+| `src/assistant.ts` | The assistant's instructions, guard scope, tool labels and suggestions |
+| `src/App.tsx`, `src/components/` | The page and the chat module |
+| `android/` | The Android shell app |
+
+## Built with Claude Code
+
+This project was built with the help of [Claude Code](https://claude.com/claude-code), Anthropic's coding agent, which read the SDK, wrote the code and drafted the docs with me. I reviewed every line and can explain it.
