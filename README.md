@@ -4,7 +4,7 @@ A small price-comparison page whose chat assistant runs on **the visitor's own A
 
 The assistant answers from the page's own catalog through three tools, so it quotes the page's prices instead of guessing. **All the data is invented sample data**: the product models are real, but every store, price, shipping cost and stock level is made up.
 
-**Live demo:** _(deployed URL goes here)_ · **Android test:** [ANDROID.md](ANDROID.md) · **SDK feedback:** [FRICTION.md](FRICTION.md)
+**Live demo:** https://aiconnect-price-compare.netlify.app · **Android test:** [ANDROID.md](ANDROID.md) · **SDK feedback:** [FRICTION.md](FRICTION.md)
 
 ![The page with the assistant open, before an AI account is connected](docs/screenshot-no-wallet.jpg)
 
