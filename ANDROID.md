@@ -83,6 +83,8 @@ The shell app in [`android/`](android/) opens the live site three ways. Build it
 
 ### 1. The TensorPass app crashes when it approves the site
 
+Reported as [#1245](https://github.com/tensorpass/aiconnect/issues/1245).
+
 The app crashed every time the site was approved from Chrome, on both phones, and the page never connected: six times on the Infinix (Android 15, Chrome 159) and four on the Galaxy A34 (Android 16, Chrome 143), from 16:45 to 20:43. Each crash is the same `NullPointerException` through the same frames. On each phone, the first came from the answer to the notifications prompt that follows **Approve**, and the later ones came from the app's WebView (`onPostMessage`). The desktop extension of the same version, AI Wallet 0.2.5, connects this page ([README](README.md#where-it-was-tested)).
 
 On the Galaxy, Samsung's Device Care (`com.samsung.android.lool`) answered the crash with its own dialog: "Uninstall WebView updates? The installed version of WebView caused TensorPass to crash. Uninstall the WebView updates, then restart TensorPass." Its log reads `Dc.IafdService: handleWebView error` and `webview version 815410703`, the WebView build in the stack's `WV.vy2.run` frame. The exception is thrown in the app's own code, and the first crash of each phone has no WebView frame at all, so uninstalling the WebView updates would most likely not help. It would also take every app on the phone back to its factory WebView, so the dialog was cancelled.
@@ -122,6 +124,8 @@ WebSocket connection to 'ws://127.0.0.1:47760/tensorpass?session=…' failed: Er
 ```
 
 ### 2. The install link for other browsers opens a page of Markdown
+
+Reported as [#1246](https://github.com/tensorpass/aiconnect/issues/1246).
 
 The SDK gives every browser it does not know, an Android WebView included, the install link `https://tensorpass.app/wallet` (`walletInstallUrl('other')` in `packages/core/src/visitorBrowser.ts`). On 23 December 2026 that address answered browsers with the page's Markdown copy, and the WebView showed it as text. It is not the WebView: a request from desktop Chrome's user agent asking for HTML gets the same answer.
 
