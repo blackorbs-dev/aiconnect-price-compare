@@ -78,7 +78,7 @@ The site sends no Content-Security-Policy. A policy must allow the TensorPass ap
 | Platform | Browser and wallet | Result |
 | --- | --- | --- |
 | macOS 27.2.1, desktop Chrome 159.0.8154.113 | AI Wallet 0.2.5, ChatGPT (gpt-6-luna) | Works, 23 December 2026: connects through the extension, and "Which store is cheapest for the Pixel 9?" answers Cartwheel, $689.99, and "Compare the two cheapest laptops under $900" answers the Acer Swift Go 14 ($699, Pixelhaus) and the Lenovo IdeaPad Slim 5 ($739.99, Volt & Co), $40.99 apart. On the first try the model sent `maxPrice: 0` on every search, found nothing and said the Pixel 9 was not in the catalog; `search_products` now reads 0 as any price. |
-| Android _(version)_, _(phone)_ | Chrome _(version)_ with TensorPass _(version)_ | See [ANDROID.md](ANDROID.md) |
+| Android 15, Infinix HOT 60i | Chrome 159.0.8154.107 with TensorPass 0.2.5, ChatGPT | Blocked, 23 December 2026: the TensorPass app crashed each time it approved the site, so the page never connected. In the shell app, a WebView gets the install route, and a Custom Tab and a Trusted Web Activity get Use TensorPass, the Trusted Web Activity with no address bar. See [ANDROID.md](ANDROID.md). |
 
 ## Layout
 

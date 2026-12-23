@@ -2,7 +2,7 @@
 
 What was unclear, missing or surprising while building this demo with AI Connect 0.1.26 (`main` at 9d8e164, read on 22 December 2026). Android items first. Each item names the page or file, what I expected and what I found. I searched the repository's open and closed issues for each one; none of them is reported yet unless an issue number is given.
 
-The items below come from reading the SDK and the docs and from building and deploying the page. The Android run on a real phone is in [ANDROID.md](ANDROID.md); what it finds will be added here.
+The items below come from reading the SDK and the docs, from building and deploying the page, and from the Android run on a real phone, which is in [ANDROID.md](ANDROID.md) and was cut short by item 3.
 
 ## Android
 
@@ -20,24 +20,39 @@ The items below come from reading the SDK and the docs and from building and dep
 - **Expected:** writing the Android test sheet, I wanted the expected result for Use TensorPass from a Custom Tab (a link opened in Gmail) and from Samsung Internet when Chrome is the default browser.
 - **Found:** neither page says where the app sends the visitor back, or which browser opens the first visit's landing. The source keeps the handed-over session in the site's `localStorage` "for 5 minutes, where the landing page takes it" (`localSession.ts`). That storage belongs to the browser that handed over, so a landing opened in another browser could not take it. ANDROID.md cases 4 and 6 test this.
 
+### 3. The TensorPass app crashes when it approves the site
+
+- **Where:** TensorPass for Android 0.2.5 from Google Play, on an Infinix HOT 60i with Android 15 and Chrome 159.0.8154.107. Found on 23 December 2026, in [ANDROID.md](ANDROID.md#1-the-tensorpass-app-crashes-when-it-approves-the-site).
+- **What happened:** Use TensorPass opened the app's approval screen. On **Approve**, the app asked to show notifications and then crashed. Five more tries from Chrome ended the same way. The page found nothing listening on `127.0.0.1:47760` to `47769` and stayed `noWallet`, so on this phone the Android path stops at approval, and the landing in item 1 could not be checked.
+- **Found:** the same `NullPointerException` ("Attempt to invoke virtual method 'java.lang.Class java.lang.Object.getClass()' on a null object reference") six times, through the same frames of the app's code. The first came from `MainActivity.onRequestPermissionsResult`, after the notifications prompt; the others came from the app's WebView, `onPostMessage`. The stacks are obfuscated, with `r8-map-id-09168f3808c5ffd9a15c3b65fff726c16f6e8c741e47813374361a51abcbb5fd`. Opened from the home screen, the app works.
+- **Issues searched:** "crash", "NullPointerException", "crashes approve", "onRequestPermissionsResult", "notification permission", "Android app crash", "crashed", "onPostMessage", "app stops", "0.2.5 android", "Use TensorPass", "approve", "foreground service", "ERR_CONNECTION_REFUSED", "Infinix", "notifications", "app closes", "stopped answering". The closest is [#244](https://github.com/tensorpass/aiconnect/issues/244) (closed: repeated Use TensorPass taps showed duplicate notifications and left the chat disconnected), with no crash.
+
+### 4. The install link for other browsers opens a page of Markdown
+
+- **Where:** `walletInstallUrl('other')` in `packages/core/src/visitorBrowser.ts`, which gives https://tensorpass.app/wallet to every browser the SDK does not know, an Android WebView included. Found on 23 December 2026, in [ANDROID.md](ANDROID.md#2-the-install-link-for-other-browsers-opens-a-page-of-markdown).
+- **What happened:** in the shell app's WebView, the chat offered **Install AI Wallet**, as the README says. The link opened a page of plain text: the Markdown source of the wallet page.
+- **Found:** the bare address answers every request with `content-type: text/markdown`, rewritten by the site's middleware to `/llms.mdx/pages/wallet/content.md`, with `cf-cache-status: HIT` and `cache-control: s-maxage=31536000`. It does so whatever the browser and its `Accept` header, while `/wallet?browser=safari` (the Safari link) and any other query string answer HTML. Cloudflare seems to hold the Markdown copy, kept for agents that ask for `text/markdown`, as the page for everyone: it does not key its cache on `Vary: Accept`.
+- **A smaller thing:** in a WebView, the step above the link says "Add AI Wallet to your browser". A visitor inside another app has no browser of their own to add it to.
+- **Issues searched:** "markdown", "text/markdown", "/wallet", "llms.mdx", "Install AI Wallet", "raw markdown", "wallet page". Related but different: [#857](https://github.com/tensorpass/aiconnect/issues/857) (open: the docs give Safari's link as the bare `/wallet`, but it is `/wallet?browser=safari`) and [#802](https://github.com/tensorpass/aiconnect/issues/802) (open: in Instagram's in-app browser on an iPhone, the buttons do nothing).
+
 ## Other
 
-### 3. "Every site needs its site key", but a page without one works
+### 5. "Every site needs its site key", but a page without one works
 
 - **Where:** the README ("Every site that uses AI Connect needs its site key"), https://tensorpass.app/docs/quickstart/react ("Every site needs its site key"), and the `aiconnect-integrate` skill ("Do not skip this step").
 - **Found:** `siteKey` is optional in the code. Without it the SDK logs a warning (`packages/core/src/missingSiteKey.ts`), and the wallet, the TensorPass app on Android and Sign in with OpenRouter all work. The key turns on four extras: free answers, Sign in with TensorPass, Explore and the connector. For a demo or a staging site I could not tell from the docs whether leaving the key out was supported, or only tolerated. The warning's own comment says the docs called the key optional before 17 December 2026. Saying in one line what a site without a key keeps would settle it.
 
-### 4. The modules page's `main.tsx` does not compile as shown
+### 6. The modules page's `main.tsx` does not compile as shown
 
 - **Where:** https://tensorpass.app/docs/modules, the `src/main.tsx` snippet.
 - **Found:** it calls `createRoot(...)` and renders `<App />` without importing either. The README's React quickstart has both imports.
 
-### 5. The `aiconnect-integrate` skill lists three languages
+### 7. The `aiconnect-integrate` skill lists three languages
 
 - **Where:** `integrations/claude-code/skills/aiconnect-integrate/SKILL.md`, step 4: "The provider's `locale` (`en`, `fr`, `he`) sets their language."
 - **Found:** the React package ships five, `en`, `fr`, `he`, `ar` and `zh` (`packages/react/src/pickerMessages.ts`, `builtInMessages`), as the README's "Languages and right to left" says.
 
-### 6. The popup's button and the popup cannot be moved out of the bottom corner
+### 8. The popup's button and the popup cannot be moved out of the bottom corner
 
 - **Where:** https://tensorpass.app/docs/modules/popup, the token table on https://tensorpass.app/docs/modules, and `packages/react/src/modules/styles/launchers.css` (`.aic-fab`) and `forms.css` (`.aic-popup`). Found on 23 December 2026, after deploying.
 - **What happened:** on Netlify's free plan, every page carries a "Powered by Netlify" badge in the bottom right corner, in a 202 x 64 px frame that takes every tap, and the switch that turns it off is locked on that plan. The popup's button sits 20 px from the same corner, so the badge covered the lower 44 of its 58 px, on a computer and at 375 px wide. Taps there went to the badge, not the chat. Any other widget fixed in that corner, such as a cookie notice or a support chat, would do the same.
