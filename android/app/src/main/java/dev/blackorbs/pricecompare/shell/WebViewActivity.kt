@@ -14,6 +14,7 @@ import android.webkit.ConsoleMessage
 import android.webkit.WebChromeClient
 import android.webkit.WebView
 import android.webkit.WebViewClient
+import android.widget.FrameLayout
 import androidx.activity.ComponentActivity
 import androidx.activity.OnBackPressedCallback
 import androidx.activity.enableEdgeToEdge
@@ -40,12 +41,15 @@ class WebViewActivity : ComponentActivity() {
                 }
             }
         }
-        ViewCompat.setOnApplyWindowInsetsListener(webView) { view, insets ->
+        // A WebView draws its page under its own padding, so the bars' insets go on a frame around it instead: padded
+        // directly, the page's header sat under the status bar.
+        val frame = FrameLayout(this).apply { addView(webView) }
+        ViewCompat.setOnApplyWindowInsetsListener(frame) { view, insets ->
             val bars = insets.getInsets(WindowInsetsCompat.Type.systemBars() or WindowInsetsCompat.Type.ime())
-            view.updatePadding(top = bars.top, bottom = bars.bottom)
-            insets
+            view.updatePadding(left = bars.left, top = bars.top, right = bars.right, bottom = bars.bottom)
+            WindowInsetsCompat.CONSUMED
         }
-        setContentView(webView)
+        setContentView(frame)
         Log.i(LOG_TAG, "WebView user agent: ${webView.settings.userAgentString}")
         if (savedInstanceState == null) {
             webView.loadUrl(intent.getStringExtra(EXTRA_URL) ?: BuildConfig.DEMO_URL)
