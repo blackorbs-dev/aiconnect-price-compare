@@ -187,18 +187,32 @@ export function searchProducts(args: Record<string, unknown>): Search {
   }
   const terms = query.value;
   const wanted = category.value;
-  const limit = maxPrice.value;
+  // A model that fills in every field sends maxPrice 0 when the visitor named no budget. Nothing in the catalog is
+  // free, so 0 reads as any price, as the tool's description says.
+  const limit = maxPrice.value === 0 ? undefined : maxPrice.value;
   const found = PRODUCTS
     .filter((product) => matches(product, terms) && (!wanted || product.category === wanted))
     .map(summaryOf)
     .filter((summary) => limit === undefined || (summary.cheapest !== null && summary.cheapest.total <= limit))
     .sort((a, b) => (a.cheapest?.total ?? Infinity) - (b.cheapest?.total ?? Infinity))
     .slice(0, MAX_RESULTS);
-  const hint = found.length === 0
-    ? 'Nothing in the catalog matches. Try fewer words, leave query out, or drop a filter. '
-      + `The catalog holds ${CATEGORIES.join(', ')}.`
-    : undefined;
+  const hint = found.length === 0 ? emptyHint(terms, wanted, limit) : undefined;
   return { currency: CURRENCY, count: found.length, products: found, ...(hint ? { hint } : {}) };
+}
+
+// When nothing matches, the hint names the filter that left nothing, so the model drops that one and not another.
+function emptyHint(terms: string[], wanted: Category | undefined, limit: number | undefined): string {
+  const named = PRODUCTS.filter((product) => matches(product, terms));
+  if (named.length === 0) {
+    return `No product name or brand matches "${terms.join(' ')}". Try fewer words, or leave query out. `
+      + `The catalog holds ${CATEGORIES.join(', ')}.`;
+  }
+  const inCategory = wanted ? named.filter((product) => product.category === wanted) : named;
+  if (inCategory.length === 0) {
+    return `"${terms.join(' ')}" matches ${named.length} product(s), none of them in ${wanted}. Leave category out.`;
+  }
+  return `${inCategory.length} product(s) match the query and category, but none costs $${limit} or less with `
+    + 'shipping at a store that has it in stock. Leave maxPrice out unless the visitor named a budget.';
 }
 
 export interface PriceRow {

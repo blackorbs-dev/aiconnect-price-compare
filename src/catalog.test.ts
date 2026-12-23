@@ -43,7 +43,24 @@ test('a search with no match says so and what to try', () => {
   const search = searchProducts({ query: 'toaster' });
   assert.ok(!('error' in search));
   assert.equal(search.count, 0);
-  assert.match(search.hint ?? '', /Nothing in the catalog matches/);
+  assert.match(search.hint ?? '', /No product name or brand matches "toaster"/);
+});
+
+// A model that fills in every field sends maxPrice 0 when the visitor named no budget.
+test('maxPrice 0 reads as any price', () => {
+  const search = searchProducts({ query: 'Pixel 9', category: 'phones', maxPrice: 0 });
+  assert.ok(!('error' in search));
+  assert.deepEqual(search.products.map((product) => product.id), ['pixel-9']);
+});
+
+test('an empty result names the filter that left nothing', () => {
+  const byPrice = searchProducts({ query: 'pixel 9', maxPrice: 500 });
+  assert.ok(!('error' in byPrice));
+  assert.equal(byPrice.count, 0);
+  assert.match(byPrice.hint ?? '', /Leave maxPrice out/);
+  const byCategory = searchProducts({ query: 'pixel 9', category: 'laptops' });
+  assert.ok(!('error' in byCategory));
+  assert.match(byCategory.hint ?? '', /none of them in laptops\. Leave category out/);
 });
 
 test('a wrong argument is an error the model reads', () => {

@@ -23,7 +23,7 @@ export const TOOL_DEFINITIONS: ToolDefinition[] = [
       + 'visitor named. With no arguments it lists every product. Each result gives the product id that get_prices '
       + 'and compare_products take, its cheapest total (price plus shipping) among the stores that have it in stock, '
       + `and the stores that ship it free. Results are sorted cheapest first, at most ${MAX_RESULTS}. If nothing matches, `
-      + 'relax a filter.',
+      + 'the hint says which filter to drop.',
     annotations: READ_ONLY,
     inputSchema: {
       type: 'object',
@@ -42,7 +42,8 @@ export const TOOL_DEFINITIONS: ToolDefinition[] = [
         maxPrice: {
           type: 'number',
           minimum: 0,
-          description: 'The most the visitor will pay in US dollars, shipping included. Leave it out for any price.',
+          description: 'The most the visitor will pay in US dollars, shipping included. Leave it out, or send 0, for '
+            + 'any price.',
         },
       },
       additionalProperties: false,
