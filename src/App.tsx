@@ -1,7 +1,7 @@
 // The page: the catalog by category, and the assistant as AI Connect's chat popup, which runs the conversation on
-// the visitor's own AI, calls the page's three tools and shows each call as it runs. A product's button asks the
-// assistant about it through the module's handle; a question asked before the visitor connected stays on screen and
-// goes out once they do.
+// the visitor's own AI, calls the page's three tools and shows each call as it runs. The popup opens from the site's
+// own button (ChatLauncher.tsx says why). A product's button asks the assistant about it through the module's handle;
+// a question asked before the visitor connected stays on screen and goes out once they do.
 
 import { useCallback, useRef, useState } from 'react';
 import { AiChatPopup } from '@tensorpass/aiconnect-react';
@@ -9,6 +9,7 @@ import type { AiModuleHandle } from '@tensorpass/aiconnect-react';
 import { askAbout, GUARDS, SUGGESTIONS, SYSTEM, TOOL_LABELS } from './assistant.ts';
 import { CATEGORIES, DATA_NOTE, PRODUCTS, STORES } from './catalog.ts';
 import type { Category, Product } from './catalog.ts';
+import { ChatLauncher } from './components/ChatLauncher.tsx';
 import { AssistantHint, ConnectionBadge, ConnectionDetails } from './components/Connection.tsx';
 import { ProductCard } from './components/ProductCard.tsx';
 import { CATEGORY_NAMES } from './format.ts';
@@ -104,6 +105,7 @@ export function App() {
         ref={assistant}
         open={open}
         onOpenChange={onOpenChange}
+        hideLauncher
         system={SYSTEM}
         tools={catalogTools}
         guards={GUARDS}
@@ -115,6 +117,7 @@ export function App() {
         footer={CHAT_FOOTER}
         credit
       />
+      <ChatLauncher open={open} onOpen={() => setOpen(true)} />
     </>
   );
 }

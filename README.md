@@ -27,7 +27,7 @@ Questions to try: "Which store is cheapest for the Pixel 9?", "Compare the two c
 All from `@tensorpass/aiconnect` and `@tensorpass/aiconnect-react` 0.1.26, installed from npm:
 
 - `AiConnect` and `AiConnectProvider`: one client, built as the home page loads ([src/main.tsx](src/main.tsx)).
-- `AiChatPopup` with `system`, `tools`, `guards` (`scope`), `toolLabels`, `suggestions`, `footer` and `credit`, opened from the page's own buttons through `open`/`onOpenChange` and the module's `ref` handle (`ask`) ([src/App.tsx](src/App.tsx)).
+- `AiChatPopup` with `system`, `tools`, `guards` (`scope`), `toolLabels`, `suggestions`, `footer` and `credit`, opened from the page's own buttons through `open`/`onOpenChange` and the module's `ref` handle (`ask`) ([src/App.tsx](src/App.tsx)). `hideLauncher` replaces the popup's floating button with the site's own, drawn with the wave mark from `@tensorpass/aiconnect-react/launcher` ([src/components/ChatLauncher.tsx](src/components/ChatLauncher.tsx)); the Deploy section says why.
 - A `ToolSource` (`listTools` and `callTool`) with `readOnlyHint` annotations, and `toolError` for failures the model should read and correct ([src/tools.ts](src/tools.ts)).
 - The module's own connection steps: install AI Wallet, Use TensorPass on Android, approve the site, try again after a refusal, and Sign in with OpenRouter for a visitor without the wallet. The page adds only a line saying what the visitor needs, and the connection's facts for testing ([src/components/Connection.tsx](src/components/Connection.tsx)).
 - `client.walletRoute`, `walletHost`, `localAccess`, `onLocalAccessChange` and `androidBrowserOf`, logged to the console for the Android test ([src/connectionLog.ts](src/connectionLog.ts)).
@@ -62,6 +62,8 @@ To ask the assistant a question on a computer:
 ## Deploy
 
 The site is static (`dist/`). [netlify.toml](netlify.toml) builds it on Netlify; Vercel detects Vite on its own. Deploy it **at the root of a domain**, not on a GitHub Pages project site (`user.github.io/repo/`): the first time a site reaches the TensorPass app from an Android browser, the app returns through the site's home page with a one-time code in the address's fragment (`#tensorpass-bind=…`), and that home page must build the AI Connect client as it loads (AI Connect README, "Supported AI accounts and providers"). On a project site the home page is `user.github.io/`, which is not this app.
+
+On Netlify's free plan every page carries a "Powered by Netlify" badge in the bottom right corner, where the popup's own button sits, and it took taps meant for the button. So the page hides that button and floats its own 12px above the badge.
 
 The site sends no Content-Security-Policy. A policy must allow the TensorPass app's loopback ports (`ws://127.0.0.1:47760` to `47769`), or Android connects to nothing with no visible error (AI Connect README, "Content Security Policy").
 
