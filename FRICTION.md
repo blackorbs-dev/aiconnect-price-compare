@@ -2,7 +2,7 @@
 
 What was unclear, missing or surprising while building this demo with AI Connect 0.1.26 (`main` at 9d8e164, read on 22 December 2026). Android items first. Each item names the page or file, what I expected and what I found. I searched the repository's open and closed issues for each one; none of them is reported yet unless an issue number is given.
 
-The items below come from reading the SDK and the docs and from building the page. The Android run on a real phone is in [ANDROID.md](ANDROID.md); what it finds will be added here.
+The items below come from reading the SDK and the docs and from building and deploying the page. The Android run on a real phone is in [ANDROID.md](ANDROID.md); what it finds will be added here.
 
 ## Android
 
@@ -36,6 +36,15 @@ The items below come from reading the SDK and the docs and from building the pag
 
 - **Where:** `integrations/claude-code/skills/aiconnect-integrate/SKILL.md`, step 4: "The provider's `locale` (`en`, `fr`, `he`) sets their language."
 - **Found:** the React package ships five, `en`, `fr`, `he`, `ar` and `zh` (`packages/react/src/pickerMessages.ts`, `builtInMessages`), as the README's "Languages and right to left" says.
+
+### 6. The popup's button and the popup cannot be moved out of the bottom corner
+
+- **Where:** https://tensorpass.app/docs/modules/popup, the token table on https://tensorpass.app/docs/modules, and `packages/react/src/modules/styles/launchers.css` (`.aic-fab`) and `forms.css` (`.aic-popup`). Found on 23 December 2026, after deploying.
+- **What happened:** on Netlify's free plan, every page carries a "Powered by Netlify" badge in the bottom right corner, in a 202 x 64 px frame that takes every tap, and the switch that turns it off is locked on that plan. The popup's button sits 20 px from the same corner, so the badge covered the lower 44 of its 58 px, on a computer and at 375 px wide. Taps there went to the badge, not the chat. Any other widget fixed in that corner, such as a cookie notice or a support chat, would do the same.
+- **Found:** the place is fixed in the CSS. The button is at `right: 20px; bottom: max(20px, env(safe-area-inset-bottom))`, and the popup's bottom edge is 74 px above the button's. The tokens set the popup's size (`--aic-popup-width`, `--aic-popup-height`) and the button's stacking level (`--aic-layer`), not where they sit, and the docs say nothing about a corner that is already taken. The documented way out is `hideLauncher` with the site's own button, but the popup still opens in its fixed corner, over a button raised to clear the badge. This demo fades its own button out while the chat is open ([src/components/ChatLauncher.tsx](src/components/ChatLauncher.tsx)). Overriding `.aic-fab` would also work, but the docs never name that class.
+- **Two smaller things on the way:** to match the module's button I drew the wave mark from `@tensorpass/aiconnect-react/launcher` (`WAVE_ARCS`, `WAVE_STROKE_WIDTH`), which the package exports but the README and the docs pages I read do not mention. And a site's own button removed with `hidden` while the chat is open loses the focus before the module notes which element opened it, so closing the chat did not give the focus back to it. Fading the button out instead keeps the focus working.
+- **What would help:** a token or a prop for the button's distance from the corner, with the popup following the button, or a line on the popup page about what to do when the corner is taken.
+- **Issues searched:** "launcher position", "floating button", "fab", "button position", "popup position", "corner", "offset", "hideLauncher", "bottom right", "badge", "overlap", "launcher". Two are close but cover other cases: [#1073](https://github.com/tensorpass/aiconnect/issues/1073) (open: on tensorpass.app, the pinned "Ask TensorPass" button covers text on a phone) and [#47](https://github.com/tensorpass/aiconnect/issues/47) (closed, fixed in [#50](https://github.com/tensorpass/aiconnect/pull/50): the floating button over an open panel).
 
 ## What worked without friction
 
