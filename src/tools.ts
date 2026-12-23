@@ -22,6 +22,7 @@ export const TOOL_DEFINITIONS: ToolDefinition[] = [
     description: 'Find products in this site\'s catalog. Each filter narrows the results: send only the filters the '
       + 'visitor named. With no arguments it lists every product. Each result gives the product id that get_prices '
       + 'and compare_products take, its cheapest total (price plus shipping) among the stores that have it in stock, '
+      + 'with that offer\'s stock (low_stock gives the units left), '
       + `and the stores that ship it free. Results are sorted cheapest first, at most ${MAX_RESULTS}. If nothing matches, `
       + 'the hint says which filter to drop.',
     annotations: READ_ONLY,

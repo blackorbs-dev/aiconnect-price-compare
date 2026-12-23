@@ -148,8 +148,9 @@ export interface ProductSummary {
   name: string;
   brand: string;
   category: Category;
-  // The cheapest total among the stores that have it, or null when every store is out of stock.
-  cheapest: { store: string; total: number } | null;
+  // The cheapest total among the stores that have it, with that offer's stock, or null when every store is out of
+  // stock. The stock is here so the model can say an offer is low on stock without reading every store's prices.
+  cheapest: { store: string; total: number; stock: Stock; left?: number } | null;
   storesWithStock: number;
   storesListed: number;
   // The stores that ship it free, whether or not they have it in stock.
@@ -163,7 +164,14 @@ export function summaryOf(product: Product): ProductSummary {
     name: product.name,
     brand: product.brand,
     category: product.category,
-    cheapest: cheapest ? { store: storeName(cheapest.store), total: offerTotal(cheapest) } : null,
+    cheapest: cheapest
+      ? {
+        store: storeName(cheapest.store),
+        total: offerTotal(cheapest),
+        stock: cheapest.stock,
+        ...(cheapest.left === undefined ? {} : { left: cheapest.left }),
+      }
+      : null,
     storesWithStock: product.offers.filter(isAvailable).length,
     storesListed: product.offers.length,
     freeShippingAt: product.offers.filter((offer) => offer.shipping === 0).map((offer) => storeName(offer.store)),

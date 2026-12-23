@@ -23,7 +23,7 @@ test('"pixel 9" finds the Pixel 9 alone, and its cheapest offer skips the store 
   assert.ok(!('error' in search));
   assert.deepEqual(search.products.map((product) => product.id), ['pixel-9']);
   // Volt & Co lists it at 673.99 but has none; Cartwheel's 689.99 with free shipping is the cheapest in stock.
-  assert.deepEqual(search.products[0]?.cheapest, { store: 'Cartwheel', total: 689.99 });
+  assert.deepEqual(search.products[0]?.cheapest, { store: 'Cartwheel', total: 689.99, stock: 'low_stock', left: 2 });
 });
 
 test('"phone" finds the phones and not the headphones', () => {
@@ -85,6 +85,14 @@ test('get_prices lists every offer by total, with free shipping marked', () => {
   assert.deepEqual(prices.offers.map((offer) => offer.total), [295, 306.5, 309, 329]);
   assert.deepEqual(prices.offers.filter((offer) => offer.freeShipping).map((offer) => offer.store),
     ['Cartwheel', 'Northgate Electronics']);
+});
+
+test('the cheapest offer says when it is low on stock', () => {
+  const comparison = compareProducts({ productIds: ['swift-go-14', 'ideapad-slim-5'] });
+  assert.ok(!('error' in comparison));
+  // Volt & Co has 4 IdeaPads left at 739.99, its cheapest total in stock.
+  assert.deepEqual(comparison.products[1]?.cheapest, { store: 'Volt & Co', total: 739.99, stock: 'low_stock', left: 4 });
+  assert.deepEqual(comparison.products[0]?.cheapest, { store: 'Pixelhaus', total: 699, stock: 'in_stock' });
 });
 
 test('compare_products names the cheapest and the gap to the next', () => {
