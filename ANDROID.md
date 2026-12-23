@@ -2,21 +2,22 @@
 
 This file records a test of AI Connect's Android path on a real phone: Chrome and other browsers handing the page over to the TensorPass app (Use TensorPass), coming back, and answering a price question with the page's tools. Every case is listed, including the ones that worked.
 
-**Status: partly run, 23 December 2026, on one phone.** Use TensorPass could not connect: the TensorPass app crashed each time it approved the site ([Findings 1](#1-the-tensorpass-app-crashes-when-it-approves-the-site)), so the cases that need a connection are blocked. Chrome's prompt (3a) and the three containers were run. Times are UTC, as in the page's console lines.
+**Status: partly run, 23 December 2026, on two phones.** Use TensorPass could not connect on either: the TensorPass app crashed each time it approved the site ([Findings 1](#1-the-tensorpass-app-crashes-when-it-approves-the-site)), so the cases that need a connection are blocked. Chrome's prompt (3a) and the three containers were run on the Infinix. Times are UTC, as in the page's console lines.
 
 ## Device and versions
 
-| | |
-| --- | --- |
-| Date of the run | 23 December 2026 |
-| Phone | Infinix HOT 60i (X6728B) |
-| Android version | 15 (build X6728B-15.1.2.195SP11) |
-| Chrome version (`chrome://version`) | 159.0.8154.107; Android System WebView 159.0.8154.107 |
-| TensorPass app version (Settings, Apps, TensorPass) | 0.2.5, from Google Play |
-| Other browsers tried, with versions | None yet. Phoenix 22.6.4, the phone maker's browser, is installed; no default browser is set. |
-| AI account connected in the app | ChatGPT |
-| Site | https://aiconnect-price-compare.netlify.app |
-| SDK | `@tensorpass/aiconnect` and `@tensorpass/aiconnect-react` 0.1.26; AI Connect `main` at 9d8e164 |
+| | Phone 1 | Phone 2 |
+| --- | --- | --- |
+| Date of the run | 23 December 2026 | 23 December 2026 |
+| Phone | Infinix HOT 60i (X6728B) | Samsung Galaxy A34 5G (SM-A346E) |
+| Android version | 15 (build X6728B-15.1.2.195SP11) | 16, One UI 8.5 (build BP4A.251205.006.A346EXXSGFZJ4) |
+| Chrome version (`chrome://version`) | 159.0.8154.107; Android System WebView 159.0.8154.107 | 143.0.7499.192; Android System WebView 159.0.8154.107 |
+| TensorPass app version (Settings, Apps, TensorPass) | 0.2.5, from Google Play | 0.2.5, from Google Play |
+| Other browsers tried, with versions | None yet. Phoenix 22.6.4, the phone maker's browser, is installed; no default browser is set. | None |
+| AI account connected in the app | ChatGPT | Not recorded |
+| What was run | The test sheet up to the crash, and the containers | Case 1, up to the crash |
+| Site | https://aiconnect-price-compare.netlify.app | Same |
+| SDK | `@tensorpass/aiconnect` and `@tensorpass/aiconnect-react` 0.1.26; AI Connect `main` at 9d8e164 | Same |
 
 ## How to watch the page and the app
 
@@ -56,7 +57,7 @@ What the README says comes from AI Connect's README at 9d8e164, section "Support
 
 | # | Case | What to tap | What should happen | What happened |
 | --- | --- | --- | --- | --- |
-| 1 | Chrome, first visit | In Chrome, open the site with nothing stored for it. Open the assistant, tap **Use TensorPass**. In the app, approve the site; if the app offers **Open it here** or **Stay in Chrome**, pick **Stay in Chrome**. Then ask the question. | Chrome asks once whether the site may access other apps and services on the device; tap Allow. The app returns through a landing: it opens the site's **home page** with `#tensorpass-bind=` in the fragment, in a Custom Tab over the app where the browser offers them. The home page proves the code, the fragment disappears from the address bar, and the page connects with `walletHost: "local"`. The answer streams with the tool rows. **Note:** the docs' Phones page says instead that the app "sends the visitor back to Chrome, where the page is still as the visitor left it", and does not mention the landing. Record which one happens, and where the visitor ends up (the original tab or the landing page). | Blocked by a crash of the app. **Use TensorPass** (16:44:15) opened the app's approval screen: "aiconnect-price-compare.netlify.app wants to use your AI", the ChatGPT account, **Approve** and **Decline**. On Approve the app asked to show notifications; once that was allowed, it crashed (16:45:00, a `NullPointerException` from `MainActivity.onRequestPermissionsResult`, [Findings 1](#1-the-tensorpass-app-crashes-when-it-approves-the-site)). Android showed the same Chrome tab again: no landing, no `#tensorpass-bind=`. The page then tried the app at `ws://127.0.0.1:47760` to `47769`, and every port refused the connection; Chrome's prompt appeared at that moment (3a). After Allow, `localAccess` read `granted` (16:45:14) and the state stayed `noWallet`. Five later tries, from 16:45:51 to 17:36:43, ended the same way, the app crashing from its WebView's `onPostMessage`. Opened from the home screen, TensorPass works. Which first return is right, the landing or the same tab, is still open. |
+| 1 | Chrome, first visit | In Chrome, open the site with nothing stored for it. Open the assistant, tap **Use TensorPass**. In the app, approve the site; if the app offers **Open it here** or **Stay in Chrome**, pick **Stay in Chrome**. Then ask the question. | Chrome asks once whether the site may access other apps and services on the device; tap Allow. The app returns through a landing: it opens the site's **home page** with `#tensorpass-bind=` in the fragment, in a Custom Tab over the app where the browser offers them. The home page proves the code, the fragment disappears from the address bar, and the page connects with `walletHost: "local"`. The answer streams with the tool rows. **Note:** the docs' Phones page says instead that the app "sends the visitor back to Chrome, where the page is still as the visitor left it", and does not mention the landing. Record which one happens, and where the visitor ends up (the original tab or the landing page). | Blocked by a crash of the app. **Use TensorPass** (16:44:15) opened the app's approval screen: "aiconnect-price-compare.netlify.app wants to use your AI", the ChatGPT account, **Approve** and **Decline**. On Approve the app asked to show notifications; once that was allowed, it crashed (16:45:00, a `NullPointerException` from `MainActivity.onRequestPermissionsResult`, [Findings 1](#1-the-tensorpass-app-crashes-when-it-approves-the-site)). Android showed the same Chrome tab again: no landing, no `#tensorpass-bind=`. The page then tried the app at `ws://127.0.0.1:47760` to `47769`, and every port refused the connection; Chrome's prompt appeared at that moment (3a). After Allow, `localAccess` read `granted` (16:45:14) and the state stayed `noWallet`. Five later tries, from 16:45:51 to 17:36:43, ended the same way, the app crashing from its WebView's `onPostMessage`. Opened from the home screen, TensorPass works. The Galaxy A34 crashed the same way. Which first return is right, the landing or the same tab, is still open. |
 | 2 | Chrome, second visit | Close the tab. Open the site again in a new tab, open the assistant, tap **Use TensorPass**, ask the question. | "Each later Use TensorPass of the site in that browser proves the binding and comes straight back to the tab, with no landing and no question." No new `#tensorpass-bind=` in the address bar. | Not run: needs a connection (case 1). |
 | 2b | Chrome, reload | With the page connected, reload it. | "again after a reload while the app keeps the session": the page reconnects on its own, with no tap. | Not run: needs a connection (case 1). |
 | 3a | Chrome's prompt: Allow | Covered in case 1. Note the prompt's exact words and when it appeared (before leaving for the app, or on coming back). | Before Chrome asks, the connect step says "When the browser asks to let this site access other apps and services on this device, tap Allow." | "aiconnect-price-compare.netlify.app wants to access other apps and services on this device", with **Block** and **Allow**. It appeared on coming back from the app, when the page first tried to reach it (16:45:02), not before leaving. The connect step's line about the prompt was on screen behind it. After Allow, `localAccess` changed from `prompt` to `granted` without a reload. |
@@ -82,7 +83,9 @@ The shell app in [`android/`](android/) opens the live site three ways. Build it
 
 ### 1. The TensorPass app crashes when it approves the site
 
-The app crashed six times on 23 December 2026, every time the site was approved from Chrome, and the page never connected. Each crash is the same `NullPointerException` through the same frames. The first came from the answer to the notifications prompt that follows **Approve**; the next five came from the app's WebView (`onPostMessage`). The desktop extension of the same version, AI Wallet 0.2.5, connects this page ([README](README.md#where-it-was-tested)). Whether other phones crash too is not tested yet.
+The app crashed every time the site was approved from Chrome, on both phones, and the page never connected: six times on the Infinix (Android 15, Chrome 159) and four on the Galaxy A34 (Android 16, Chrome 143), from 16:45 to 20:43. Each crash is the same `NullPointerException` through the same frames. On each phone, the first came from the answer to the notifications prompt that follows **Approve**, and the later ones came from the app's WebView (`onPostMessage`). The desktop extension of the same version, AI Wallet 0.2.5, connects this page ([README](README.md#where-it-was-tested)).
+
+On the Galaxy, Samsung's Device Care (`com.samsung.android.lool`) answered the crash with its own dialog: "Uninstall WebView updates? The installed version of WebView caused TensorPass to crash. Uninstall the WebView updates, then restart TensorPass." Its log reads `Dc.IafdService: handleWebView error` and `webview version 815410703`, the WebView build in the stack's `WV.vy2.run` frame. The exception is thrown in the app's own code, and the first crash of each phone has no WebView frame at all, so uninstalling the WebView updates would most likely not help. It would also take every app on the phone back to its factory WebView, so the dialog was cancelled.
 
 The first crash, from `adb shell dumpsys dropbox --print data_app_crash` (16:45:00):
 
