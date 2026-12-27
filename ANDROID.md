@@ -2,7 +2,7 @@
 
 This file records a test of AI Connect's Android path on a real phone: Chrome and other browsers handing the page over to the TensorPass app (Use TensorPass), coming back, and answering a price question with the page's tools. Every case is listed, including the ones that worked.
 
-**Status: partly run, 23 December 2026, on two phones.** Use TensorPass could not connect on either: the TensorPass app crashed each time it approved the site ([Findings 1](#1-the-tensorpass-app-crashes-when-it-approves-the-site)), so the cases that need a connection are blocked. Chrome's prompt (3a, 3b) and the three containers were run on the Infinix. Times are UTC, as in the page's console lines.
+**Status: partly run, 23 December 2026, on two phones.** Use TensorPass could not connect on either: the TensorPass app crashed each time it approved the site ([Findings 1](#1-the-tensorpass-app-crashes-when-it-approves-the-site)), so the cases that need a connection are blocked. Chrome's prompt (3a, 3b) and the three containers were run on the Infinix. On 27 December 2026 a second test on the Galaxy found what triggers the crash, the `binding` parameter of the hand-over, and that the app 0.2.6 still has it ([What triggers it](#what-triggers-it-27-december-2026)). Times are UTC, as in the page's console lines.
 
 ## Device and versions
 
@@ -123,9 +123,29 @@ WebSocket connection to 'ws://127.0.0.1:47760/tensorpass?session=…' failed: Er
 [price-compare] 2026-12-23T16:45:14.039Z localAccess {"status":"noWallet","walletHost":null,"route":"androidApp","androidBrowser":"chromium","localAccess":"granted"}
 ```
 
+#### What triggers it, 27 December 2026
+
+The crash follows the `binding` parameter of the hand-over, which the SDK sends since 0.1.25. A page on SDK 0.1.24 connects, as the author of [#1463](https://github.com/tensorpass/aiconnect/issues/1463) had noticed. The app had received nothing from the crashing page but the intent, since the page had not opened a socket yet, and `&binding=<id>` is the only thing 0.1.25 added to that intent (`handOverAddress` in `packages/core/src/localConnection/localSession.ts`).
+
+To check it, four builds of this page were served on `localhost` (`adb reverse`) to the Galaxy A34, one run per cell. Two of them differ from a released SDK by that one parameter:
+
+| Page | `&binding=` in the intent | App 0.2.5 | App 0.2.6 |
+| --- | --- | --- | --- |
+| SDK 0.1.24 | no | Connects, `walletHost: "local"` | Connects, `walletHost: "local"` |
+| SDK 0.1.24, with only `&binding=<16 random bytes>` added | yes | Not run | Crashes |
+| SDK 0.1.27 | yes | Crashes | Crashes |
+| SDK 0.1.27, with only `&binding=` removed | no | No crash; the app listens on 47760 but does not take the page | The same |
+
+- The three crashes are the `NullPointerException` above, through the same frames (0.2.6 has other obfuscated names, `r8-map-id-77875df6…`).
+- Leaving the parameter out is not a workaround. The page still proves its origin, and the app "closes a socket whose ready frame carries a proof it cannot check" (AI Connect's README).
+- The crash ends other sites' sessions too: on 0.2.5, the 0.1.24 page was connected when the 0.1.27 page crashed the app.
+- The 0.1.24 page connects through a transition the README ends with "the first releases after 28 December 2026".
+
+Posted on [#1245](https://github.com/tensorpass/aiconnect/issues/1245#issuecomment-8113991489). The live site runs SDK 0.1.26, so it still meets the crash.
+
 ### 2. The install link for other browsers opens a page of Markdown
 
-Reported as [#1246](https://github.com/tensorpass/aiconnect/issues/1246).
+Reported as [#1246](https://github.com/tensorpass/aiconnect/issues/1246). On 27 December 2026 the same request got `text/html`, with `cf-cache-status: BYPASS`: the page works again.
 
 The SDK gives every browser it does not know, an Android WebView included, the install link `https://tensorpass.app/wallet` (`walletInstallUrl('other')` in `packages/core/src/visitorBrowser.ts`). On 23 December 2026 that address answered browsers with the page's Markdown copy, and the WebView showed it as text. It is not the WebView: a request from desktop Chrome's user agent asking for HTML gets the same answer.
 
